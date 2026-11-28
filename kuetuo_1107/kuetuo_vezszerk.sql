@@ -83,7 +83,7 @@ BEGIN
 END;
 
 -- 3. feladat
--- csak a kuetuo_autosql b. feladat után futtatható
+-- csak a kuetuo_auto.sql b. feladat után futtatható, az adja az adatokat
 DECLARE
     TYPE t_auto_rekord IS RECORD (
         rsz  AUTO1.RSZ%TYPE,

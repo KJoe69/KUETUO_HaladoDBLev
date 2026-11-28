@@ -21,3 +21,7 @@ VALUES
     (2, 'QWJ612', 'Suzuki Alto', 'Kék', 15, 500000, DATE '2024-12-03'),
     (1, 'ABC123', 'Opel Corsa', 'Piros', 6, 3200000, DATE '2024-08-05');
 
+
+
+
+
