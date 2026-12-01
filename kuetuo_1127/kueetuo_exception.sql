@@ -80,5 +80,7 @@ EXCEPTION
 end;
 
 begin
+    Szamol(9, 'x', 10);
     Szamol(9, 'meg', 10);
 end;
+

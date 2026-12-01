@@ -70,5 +70,10 @@ end AutoCsomag;
 
 begin
     AutoCsomag.UjAuto(15, 'BBB222', 'Suzuki', 'Barna', 2, 20000, to_date('2025-12-31', 'YYYY-MM-DD'));
+    AutoCsomag.UjAuto(16, 'CCC333', 'Toyota', 'Fekete', 3, 30000, to_date('2026-12-31', 'YYYY-MM-DD'));
+end; 
+
+begin
+    AutoCsomag.AutoTorol(16);
 end;
 
