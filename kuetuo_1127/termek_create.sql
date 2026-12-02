@@ -1,0 +1,8 @@
+CREATE TABLE Termek (
+    TKOD       CHAR(3 BYTE)       NOT NULL,
+    NEV        VARCHAR2(20 BYTE)  NOT NULL,
+    AR         NUMBER(38, 0),
+    LEIRAS     VARCHAR2(20 BYTE),
+    KATEGORIA  CHAR(3 BYTE)       NOT NULL
+);
+
