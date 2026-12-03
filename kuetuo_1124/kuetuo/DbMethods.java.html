@@ -1,0 +1,95 @@
+<html>
+<head>
+<title>DbMethods.java</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #cf8e6d;}
+.s1 { color: #bcbec4;}
+.s2 { color: #bcbec4;}
+.s3 { color: #6aab73;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+DbMethods.java</font>
+</center></td></tr></table>
+<pre><span class="s0">package </span><span class="s1">kuetuo</span><span class="s2">;</span>
+
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">Connection</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">DriverManager</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">ResultSet</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">SQLException</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">sql</span><span class="s2">.</span><span class="s1">Statement</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">nio</span><span class="s2">.</span><span class="s1">file</span><span class="s2">.</span><span class="s1">Files</span><span class="s2">;</span>
+<span class="s0">import </span><span class="s1">java</span><span class="s2">.</span><span class="s1">nio</span><span class="s2">.</span><span class="s1">file</span><span class="s2">.</span><span class="s1">Path</span><span class="s2">;</span>
+
+<span class="s0">public final class </span><span class="s1">DbMethods </span><span class="s2">{</span>
+    <span class="s0">private static final </span><span class="s1">Path DB_PATH </span><span class="s2">= </span><span class="s1">Path</span><span class="s2">.</span><span class="s1">of</span><span class="s2">(</span><span class="s3">&quot;C:/munka/kuetuo_sqlite3/kuetuo&quot;</span><span class="s2">);</span>
+
+    <span class="s0">private </span><span class="s1">DbMethods</span><span class="s2">() {</span>
+    <span class="s2">}</span>
+
+    <span class="s0">public static void </span><span class="s1">register</span><span class="s2">() {</span>
+        <span class="s0">try </span><span class="s2">{</span>
+            <span class="s1">Class</span><span class="s2">.</span><span class="s1">forName</span><span class="s2">(</span><span class="s3">&quot;org.sqlite.JDBC&quot;</span><span class="s2">);</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">ClassNotFoundException e</span><span class="s2">) {</span>
+            <span class="s0">throw new </span><span class="s1">IllegalStateException</span><span class="s2">(</span><span class="s3">&quot;A SQLite JDBC driver nem található a projekt classpath-ján.&quot;</span><span class="s2">, </span><span class="s1">e</span><span class="s2">);</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">static </span><span class="s1">Connection connect</span><span class="s2">() </span><span class="s0">throws </span><span class="s1">SQLException </span><span class="s2">{</span>
+        <span class="s0">if </span><span class="s2">(!</span><span class="s1">Files</span><span class="s2">.</span><span class="s1">isRegularFile</span><span class="s2">(</span><span class="s1">DB_PATH</span><span class="s2">)) {</span>
+            <span class="s0">throw new </span><span class="s1">SQLException</span><span class="s2">(</span><span class="s3">&quot;Az SQLite adatbázis nem található: &quot; </span><span class="s2">+ </span><span class="s1">DB_PATH</span><span class="s2">);</span>
+        <span class="s2">}</span>
+        <span class="s0">return </span><span class="s1">DriverManager</span><span class="s2">.</span><span class="s1">getConnection</span><span class="s2">(</span><span class="s3">&quot;jdbc:sqlite:&quot; </span><span class="s2">+ </span><span class="s1">DB_PATH</span><span class="s2">.</span><span class="s1">toString</span><span class="s2">().</span><span class="s1">replace</span><span class="s2">(</span><span class="s3">'</span><span class="s0">\\</span><span class="s3">'</span><span class="s2">, </span><span class="s3">'/'</span><span class="s2">));</span>
+    <span class="s2">}</span>
+
+    <span class="s0">public static void </span><span class="s1">readAllData</span><span class="s2">() {</span>
+        <span class="s1">String sql </span><span class="s2">= </span><span class="s3">&quot;SELECT Rendszam, Tipus, Szin, Kor, Ar, Tulaj FROM Auto&quot;</span><span class="s2">;</span>
+
+        <span class="s0">try </span><span class="s2">(</span><span class="s1">Connection connection </span><span class="s2">= </span><span class="s1">connect</span><span class="s2">();</span>
+             <span class="s1">Statement statement </span><span class="s2">= </span><span class="s1">connection</span><span class="s2">.</span><span class="s1">createStatement</span><span class="s2">();</span>
+             <span class="s1">ResultSet resultSet </span><span class="s2">= </span><span class="s1">statement</span><span class="s2">.</span><span class="s1">executeQuery</span><span class="s2">(</span><span class="s1">sql</span><span class="s2">)) {</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s3">&quot;Autó tábla:</span><span class="s0">\n</span><span class="s3">&quot;</span><span class="s2">);</span>
+
+            <span class="s0">while </span><span class="s2">(</span><span class="s1">resultSet</span><span class="s2">.</span><span class="s1">next</span><span class="s2">()) {</span>
+                <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">printf</span><span class="s2">(</span>
+                        <span class="s3">&quot;Rendszám: %s, Típus: %s, Szín: %s, Kor: %d, Ár: %d, Tulajdonos: %s%n&quot;</span><span class="s2">,</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Rendszam&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Tipus&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Szin&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getInt</span><span class="s2">(</span><span class="s3">&quot;Kor&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getInt</span><span class="s2">(</span><span class="s3">&quot;Ar&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Tulaj&quot;</span><span class="s2">));</span>
+            <span class="s2">}</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">err</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s3">&quot;Az autóadatok beolvasása nem sikerült: &quot; </span><span class="s2">+ </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">());</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+
+    <span class="s0">public static void </span><span class="s1">getTulajdonos</span><span class="s2">() {</span>
+        <span class="s1">String sql </span><span class="s2">= </span><span class="s3">&quot;SELECT Ekod, Nev, Varos, Telefon FROM Tulajdonos&quot;</span><span class="s2">;</span>
+
+        <span class="s0">try </span><span class="s2">(</span><span class="s1">Connection connection </span><span class="s2">= </span><span class="s1">connect</span><span class="s2">();</span>
+             <span class="s1">Statement statement </span><span class="s2">= </span><span class="s1">connection</span><span class="s2">.</span><span class="s1">createStatement</span><span class="s2">();</span>
+             <span class="s1">ResultSet resultSet </span><span class="s2">= </span><span class="s1">statement</span><span class="s2">.</span><span class="s1">executeQuery</span><span class="s2">(</span><span class="s1">sql</span><span class="s2">)) {</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s3">&quot;Tulajdonos tábla:</span><span class="s0">\n</span><span class="s3">&quot;</span><span class="s2">);</span>
+
+            <span class="s0">while </span><span class="s2">(</span><span class="s1">resultSet</span><span class="s2">.</span><span class="s1">next</span><span class="s2">()) {</span>
+                <span class="s1">System</span><span class="s2">.</span><span class="s1">out</span><span class="s2">.</span><span class="s1">printf</span><span class="s2">(</span>
+                        <span class="s3">&quot;E-kód: %s, Név: %s, Város: %s, Telefon: %s%n&quot;</span><span class="s2">,</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Ekod&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Nev&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Varos&quot;</span><span class="s2">),</span>
+                        <span class="s1">resultSet</span><span class="s2">.</span><span class="s1">getString</span><span class="s2">(</span><span class="s3">&quot;Telefon&quot;</span><span class="s2">));</span>
+            <span class="s2">}</span>
+        <span class="s2">} </span><span class="s0">catch </span><span class="s2">(</span><span class="s1">SQLException e</span><span class="s2">) {</span>
+            <span class="s1">System</span><span class="s2">.</span><span class="s1">err</span><span class="s2">.</span><span class="s1">println</span><span class="s2">(</span><span class="s3">&quot;A tulajdonosadatok beolvasása nem sikerült: &quot; </span><span class="s2">+ </span><span class="s1">e</span><span class="s2">.</span><span class="s1">getMessage</span><span class="s2">());</span>
+        <span class="s2">}</span>
+    <span class="s2">}</span>
+<span class="s2">}</span>
+</pre>
+</body>
+</html>
